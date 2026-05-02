@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.github.framework.server.shared.mapper.UserDeptMapper">
+
+    <update id="updateUserDept">
+        update t_user
+        set dept_id = #{deptId}
+        where id = #{userId}
+    </update>
+
+    <update id="batchUpdateUserDept">
+        update t_user
+        set dept_id = #{deptId}
+        where id in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </update>
+
+    <update id="removeUserDept">
+        update t_user
+        set dept_id = null
+        where id = #{userId}
+    </update>
+
+    <select id="selectDeptIdByUserId" resultType="java.lang.String" parameterType="java.lang.String">
+        select dept_id
+        from t_user
+        where id = #{userId}
+    </select>
+
+    <select id="selectUserIdsByDeptId" resultType="java.lang.String" parameterType="java.lang.String">
+        select id
+        from t_user
+        where dept_id = #{deptId}
+    </select>
+
+    <select id="countUsersByDeptId" resultType="java.lang.Integer" parameterType="java.lang.String">
+        select count(*)
+        from t_user
+        where dept_id = #{deptId}
+    </select>
+
+</mapper>
