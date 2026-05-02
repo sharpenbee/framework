@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.github.framework.server.shared.mapper.DeptMapper">
+
+    <resultMap id="BaseResultMap" type="com.github.framework.server.shared.domain.po.DeptPO">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="parent_id" property="parentId" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="dept_code" property="deptCode" jdbcType="VARCHAR"/>
+        <result column="sort" property="sort" jdbcType="INTEGER"/>
+        <result column="leader" property="leader" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="modify_user" property="modifyUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="modify_time" property="modifyTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, parent_id, dept_name, dept_code, sort, leader, phone, email, 
+        status, create_user, modify_user, create_time, modify_time
+    </sql>
+
+    <insert id="insert" parameterType="com.github.framework.server.shared.domain.po.DeptPO">
+        insert into t_dept (id, parent_id, dept_name, dept_code, sort, leader, phone, email, 
+        status, create_user, modify_user, create_time, modify_time)
+        values (#{id}, #{parentId}, #{deptName}, #{deptCode}, #{sort}, #{leader}, #{phone}, #{email}, 
+        #{status}, #{createUser}, #{modifyUser}, #{createTime}, #{modifyTime})
+    </insert>
+
+    <update id="update" parameterType="com.github.framework.server.shared.domain.po.DeptPO">
+        update t_dept
+        set parent_id = #{parentId},
+            dept_name = #{deptName},
+            dept_code = #{deptCode},
+            sort = #{sort},
+            leader = #{leader},
+            phone = #{phone},
+            email = #{email},
+            status = #{status},
+            modify_user = #{modifyUser},
+            modify_time = #{modifyTime}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.String">
+        delete from t_dept
+        where id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.String">
+        select <include refid="Base_Column_List"/>
+        from t_dept
+        where id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from t_dept
+        order by sort asc, create_time asc
+    </select>
+
+    <select id="selectByParentId" resultMap="BaseResultMap" parameterType="java.lang.String">
+        select <include refid="Base_Column_List"/>
+        from t_dept
+        where parent_id = #{parentId}
+        order by sort asc, create_time asc
+    </select>
+
+    <select id="selectChildrenById" resultMap="BaseResultMap" parameterType="java.lang.String">
+        select <include refid="Base_Column_List"/>
+        from t_dept
+        where parent_id = #{id}
+        order by sort asc, create_time asc
+    </select>
+
+    <select id="countByParentId" resultType="java.lang.Integer" parameterType="java.lang.String">
+        select count(*)
+        from t_dept
+        where parent_id = #{parentId}
+    </select>
+
+    <select id="checkCycleReference" resultType="java.lang.Integer">
+        with recursive dept_hierarchy as (
+            select id, parent_id from t_dept where id = #{parentId}
+            union all
+            select d.id, d.parent_id from t_dept d
+            inner join dept_hierarchy dh on d.id = dh.parent_id
+        )
+        select count(*) from dept_hierarchy where id = #{id}
+    </select>
+
+</mapper>
