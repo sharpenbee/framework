@@ -115,19 +115,21 @@ public class DeptService implements IDeptService {
         }
 
         String parentId = deptDTO.getParentId();
-        if (StringUtils.isBlank(parentId)) {
-            parentId = TOP_PARENT_ID;
-            deptDTO.setParentId(parentId);
-        }
-
-        if (!TOP_PARENT_ID.equals(parentId)) {
-            DeptPO parentDept = deptMapper.selectById(parentId);
-            if (parentDept == null) {
-                throw new BusinessException("父部门不存在");
+        if (parentId != null) {
+            if (StringUtils.isBlank(parentId)) {
+                parentId = TOP_PARENT_ID;
+                deptDTO.setParentId(parentId);
             }
 
-            if (checkCycleReference(parentId, deptDTO.getId())) {
-                throw new BusinessException("不能将部门设置为自己的下级部门，会造成循环引用");
+            if (!TOP_PARENT_ID.equals(parentId)) {
+                DeptPO parentDept = deptMapper.selectById(parentId);
+                if (parentDept == null) {
+                    throw new BusinessException("父部门不存在");
+                }
+
+                if (checkCycleReference(parentId, deptDTO.getId())) {
+                    throw new BusinessException("不能将部门设置为自己的下级部门，会造成循环引用");
+                }
             }
         }
 
