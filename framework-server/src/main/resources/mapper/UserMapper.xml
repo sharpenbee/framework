@@ -26,11 +26,11 @@
         where id = #{id}
     </select>
 
-    <update id="updatePassword" parameterType="java.util.Map">
+    <update id="updatePassword">
         update t_user
-        set password = #{param2},
+        set password = #{password},
             modify_time = now()
-        where id = #{param1}
+        where id = #{id}
     </update>
 
 </mapper>
