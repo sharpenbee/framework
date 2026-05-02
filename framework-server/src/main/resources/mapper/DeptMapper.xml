@@ -87,12 +87,12 @@
 
     <select id="checkCycleReference" resultType="java.lang.Integer">
         with recursive dept_hierarchy as (
-            select id, parent_id from t_dept where id = #{parentId}
+            select id, parent_id from t_dept where id = #{id}
             union all
             select d.id, d.parent_id from t_dept d
-            inner join dept_hierarchy dh on d.id = dh.parent_id
+            inner join dept_hierarchy dh on d.parent_id = dh.id
         )
-        select count(*) from dept_hierarchy where id = #{id}
+        select count(*) from dept_hierarchy where id = #{parentId}
     </select>
 
 </mapper>

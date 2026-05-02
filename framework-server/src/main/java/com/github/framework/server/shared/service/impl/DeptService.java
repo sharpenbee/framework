@@ -8,6 +8,7 @@ import com.github.framework.server.shared.domain.vo.DeptVO;
 import com.github.framework.server.shared.mapper.DeptMapper;
 import com.github.framework.server.shared.mapper.UserDeptMapper;
 import com.github.framework.server.shared.service.IDeptService;
+import com.github.framework.util.UUIDUtil;
 import com.github.framework.util.string.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -291,6 +292,6 @@ public class DeptService implements IDeptService {
     }
 
     private String generateId() {
-        return String.valueOf(System.currentTimeMillis());
+        return UUIDUtil.getUUID();
     }
 }
